@@ -1,0 +1,59 @@
+Phần 1 - Phân tích logic
+
+Trong trường hợp yêu cầu:
+
+"Chỉ người tạo ra một tác vụ mới được phép xóa tác vụ đó"
+
+nên ưu tiên sử dụng @PreAuthorize thay vì @Secured.
+
+Sự khác biệt giữa @Secured và @PreAuthorize
+@Secured
+
+Chỉ kiểm tra role:
+
+@Secured("ROLE_PO")
+
+hoặc
+
+@Secured({"ROLE_DEV", "ROLE_QA"})
+
+Nó chỉ trả lời được câu hỏi:
+
+Người dùng có role phù hợp hay không?
+
+Không thể kiểm tra:
+
+taskId
+username hiện tại
+người tạo task
+dữ liệu truyền vào phương thức
+
+Ví dụ không làm được:
+
+@Secured(...)
+public void deleteTask(UUID taskId)
+
+vì @Secured không truy cập được taskId.
+
+@PreAuthorize
+
+Hỗ trợ biểu thức SpEL (Spring Expression Language):
+
+@PreAuthorize("hasRole('PO')")
+
+hoặc
+
+@PreAuthorize("@taskService.isTaskOwner(#taskId, authentication.name)")
+
+Có thể kiểm tra:
+
+Role
+Username hiện tại
+Tham số phương thức
+Kết quả từ Service
+
+Do đó phù hợp với các nghiệp vụ:
+
+Chỉ chủ sở hữu task được sửa
+Chỉ người tạo task được xóa
+PO được quyền xóa mọi task
